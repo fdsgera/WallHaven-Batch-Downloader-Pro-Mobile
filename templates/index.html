@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>🖼️ Wallhaven 移动端下载器</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <header class="header">
+        <div class="header-content">
+            <h1 class="header-title">
+                <i class="fas fa-image"></i>
+                Wallhaven 下载器
+            </h1>
+            <button class="settings-btn" onclick="toggleSettings()">
+                <i class="fas fa-cog"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- 主容器 -->
+    <div class="container">
+        <!-- 搜索表单 -->
+        <div class="search-section">
+            <div class="form-group">
+                <label for="keyword">
+                    <i class="fas fa-search"></i> 搜索关键词
+                </label>
+                <input type="text" id="keyword" class="form-control" placeholder="例如: anime, 风景, 胡桃" value="">
+            </div>
+
+            <div class="form-group">
+                <label for="count">
+                    <i class="fas fa-download"></i> 下载数量
+                </label>
+                <input type="number" id="count" class="form-control" placeholder="1-200" value="20" min="1" max="200">
+            </div>
+
+            <!-- 分类选择 -->
+            <div class="form-group">
+                <label>
+                    <i class="fas fa-folder"></i> 图片分类
+                </label>
+                <div class="checkbox-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="category_general" checked>
+                        <span>常规</span>
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="category_anime" checked>
+                        <span>动漫</span>
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="category_people">
+                        <span>人物</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- 内容分级 -->
+            <div class="form-group">
+                <label>
+                    <i class="fas fa-shield-alt"></i> 内容分级
+                </label>
+                <div class="checkbox-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="purity_sfw" checked>
+                        <span>安全</span>
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="purity_sketchy" checked>
+                        <span>擦边</span>
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="purity_nsfw">
+                        <span>限制</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- API Key (折叠) -->
+            <div class="form-group collapsible">
+                <button class="collapse-btn" onclick="toggleApiKey()">
+                    <i class="fas fa-key"></i> API Key (可选)
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+                <div class="collapse-content" id="apiKeySection">
+                    <input type="password" id="api_key" class="form-control" placeholder="用于访问 NSFW 内容">
+                    <small class="form-hint">访问 wallhaven.cc 获取 API Key</small>
+                </div>
+            </div>
+
+            <!-- 操作按钮 -->
+            <div class="button-group">
+                <button class="btn btn-primary" id="startBtn" onclick="startDownload()">
+                    <i class="fas fa-rocket"></i> 开始下载
+                </button>
+                <button class="btn btn-secondary" id="stopBtn" onclick="stopDownload()" disabled>
+                    <i class="fas fa-stop"></i> 停止
+                </button>
+            </div>
+        </div>
+
+        <!-- 进度显示 -->
+        <div class="progress-section" id="progressSection" style="display: none;">
+            <div class="progress-header">
+                <h3>下载进度</h3>
+                <span class="progress-text" id="progressText">0%</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-info">
+                <span id="progressInfo">准备中...</span>
+            </div>
+        </div>
+
+        <!-- 日志区域 -->
+        <div class="log-section">
+            <div class="log-header">
+                <h3>
+                    <i class="fas fa-list"></i> 下载日志
+                </h3>
+                <button class="btn-icon" onclick="clearLog()">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </div>
+            <div class="log-content" id="logContent">
+                <p class="log-item">等待开始下载...</p>
+            </div>
+        </div>
+
+        <!-- 预览区域 -->
+        <div class="preview-section" id="previewSection" style="display: none;">
+            <div class="preview-header">
+                <h3>
+                    <i class="fas fa-eye"></i> 图片预览
+                </h3>
+                <span class="preview-counter" id="previewCounter">0/0</span>
+            </div>
+            <div class="preview-container">
+                <div class="preview-image-wrapper">
+                    <img id="previewImage" src="" alt="预览图片">
+                    <div class="preview-loading" id="previewLoading">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <p>加载中...</p>
+                    </div>
+                </div>
+            </div>
+            <div class="preview-controls">
+                <button class="btn btn-icon" onclick="previousImage()">
+                    <i class="fas fa-chevron-left"></i> 上一张
+                </button>
+                <button class="btn btn-icon" onclick="nextImage()">
+                    下一张 <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- 下载完成区域 -->
+        <div class="complete-section" id="completeSection" style="display: none;">
+            <div class="complete-card">
+                <i class="fas fa-check-circle"></i>
+                <h3>下载完成！</h3>
+                <p id="completeInfo">已下载 0 张图片</p>
+                <button class="btn btn-success" onclick="downloadZip()">
+                    <i class="fas fa-file-archive"></i> 下载 ZIP 压缩包
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 设置面板 -->
+    <div class="settings-panel" id="settingsPanel">
+        <div class="settings-content">
+            <div class="settings-header">
+                <h2>
+                    <i class="fas fa-cog"></i> 设置
+                </h2>
+                <button class="btn-close" onclick="toggleSettings()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="settings-body">
+                <div class="setting-item">
+                    <label>
+                        <i class="fas fa-moon"></i> 深色模式
+                    </label>
+                    <label class="switch">
+                        <input type="checkbox" id="darkModeToggle" onchange="toggleDarkMode()">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="setting-item">
+                    <label>
+                        <i class="fas fa-language"></i> 语言
+                    </label>
+                    <select class="form-control" id="languageSelect" onchange="changeLanguage()">
+                        <option value="zh">简体中文</option>
+                        <option value="en">English</option>
+                    </select>
+                </div>
+                <div class="setting-item">
+                    <button class="btn btn-secondary" onclick="showDisclaimer()">
+                        <i class="fas fa-exclamation-triangle"></i> 免责声明
+                    </button>
+                </div>
+                <div class="setting-item">
+                    <button class="btn btn-secondary" onclick="showAbout()">
+                        <i class="fas fa-info-circle"></i> 关于
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 模态框 -->
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">提示</h3>
+                <button class="btn-close" onclick="closeModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- 动态内容 -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="closeModal()">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 底部信息 -->
+    <footer class="footer">
+        <p>
+            <i class="fas fa-heart"></i> 
+            Made with Love | 
+            <a href="https://wallhaven.cc" target="_blank">Wallhaven.cc</a>
+        </p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

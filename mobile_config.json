@@ -1,0 +1,11 @@
+{
+  "keyword": "胡桃",
+  "target": 20,
+  "category_general": false,
+  "category_anime": true,
+  "category_people": false,
+  "purity_sfw": false,
+  "purity_sketchy": true,
+  "purity_nsfw": false,
+  "api_key": ""
+}

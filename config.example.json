@@ -1,0 +1,15 @@
+{
+    "api_key": "",
+    "categories": "111",
+    "purity": "100",
+    "sorting": "date_added",
+    "order": "desc",
+    "topRange": "1M",
+    "atleast": "",
+    "resolutions": "",
+    "ratios": "",
+    "colors": "",
+    "page": 1,
+    "per_page": 24,
+    "download_dir": "downloads"
+}
